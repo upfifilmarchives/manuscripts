@@ -1,42 +1,23 @@
-# CollectionBuilder-CSV
+# UPFI ISAD(G) bundle for CollectionBuilder-CSV
 
-CollectionBuilder-CSV is a robust and flexible "stand alone" template for creating digital collection and exhibit websites using Jekyll and a metadata CSV.
-Driven by your collection metadata, the template generates engaging visualizations to browse and explore your objects.
-The resulting static site can be hosted on any basic web server (or built automatically using GitHub Actions).
+These files overlay the stock CollectionBuilder-CSV template. They configure it for ISAD(G) descriptions with a fonds > series > file hierarchy.
 
-Visit the [CollectionBuilder Docs](https://collectionbuilder.github.io/cb-docs/) for step-by-step details for getting started and building collections!
+## Steps (all in the GitHub web interface, no server needed)
+1. Open https://github.com/CollectionBuilder/collectionbuilder-csv, click **Use this template > Create a new repository**, name it e.g. `upfi-archives`, set it Public.
+2. Unzip this bundle. In your new repo, click **Add file > Upload files**, drag in `_config.yml` and the `_data` folder contents (including `theme.yml`). Accept replacing existing files (commit to main). Do it in two uploads if GitHub rejects folders: first `_config.yml`, then open `_data/` and upload the CSVs there.
+3. Edit `_config.yml`: set `url:` (`https://YOURNAME.github.io`) and `baseurl:` (`/upfi-archives`).
+4. Repo **Settings > Pages**: Source "Deploy from a branch", branch `main`, folder `/ (root)`. Wait a few minutes; the site is at `https://YOURNAME.github.io/upfi-archives`.
+5. Optional cleanup: delete `_data/demo-*.csv` and the demo images in `objects/`.
 
-## Brief Overview of Building a Collection
+## Editing records
+Open `_data/upfi-isadg-metadata.csv` in Google Sheets or Excel (UTF-8), edit, export as CSV, upload over the old file.
+- `objectid`: unique, no spaces (e.g. `upfi-f001-s01-f01`).
+- `parentid`: the objectid of the record one level up; blank for a fonds. This builds the hierarchy.
+- Use `display_template` = `compound_object` for any record that has children (fonds, series), `record` for metadata-only records. For scanned items add `image`/`pdf` and fill `object_location` (e.g. `/objects/file.pdf`, or a full URL), `image_small`, `image_thumb`.
+- Columns follow the ISAD(G) 26 elements: reference code, title, date, level, extent (3.1); creator, bio history, archival history, source (3.2); scope, appraisal, accruals, arrangement (3.3); access, reproduction, language, physical characteristics, finding aids (3.4); originals, copies, related units, publication note (3.5); note (3.6); archivist's note, rules, description date (3.7).
+- Config files in `_data/config-*.csv` control which fields appear on item pages, browse facets, search and the table.
 
-The [CollectionBuilder Docs](https://collectionbuilder.github.io/cb-docs/) contain detailed information about building a collection from start to finish--including installing software, using Git/GitHub, preparing digital objects, and formatting metadata.
-However, here is a super quick overview of the process:
-
-- Make your own copy of this template repository by clicking the green "Use this Template" button on GitHub (see [repository set up docs](https://collectionbuilder.github.io/cb-docs/docs/repository/)). This copy of the template is the starting point for your "project repository", i.e. the source code for your digital collection site!
-- Prepare your collection metadata following the CB-CSV template (see our demo [metadata template on Google Sheets](https://docs.google.com/spreadsheets/d/1nN_k4JQB4LJraIzns7WcM3OXK-xxGMQhW1shMssflNM/edit?usp=sharing) and [metadata docs](https://collectionbuilder.github.io/cb-docs/docs/metadata/csv_metadata/)). Your metadata will include links to your digital files (images, pdfs, videos, etc) and thumbnails wherever they are hosted.
-- Add your metadata as a CSV to your project repository's "_data" folder (see [upload metadata docs](https://collectionbuilder.github.io/cb-docs/docs/metadata/uploading/)).
-- Edit your project's "_config.yml" with your collection information (see [site configuration docs](https://collectionbuilder.github.io/cb-docs/docs/config/)). Additional customization is done via a theme file, configuration files, CSS tweaks, and more--however, once your "_config.yml" is edited your site is ready to be previewed. 
-- Generate your site using Jekyll! (see docs for how to [use Jekyll locally](https://collectionbuilder.github.io/cb-docs/docs/repository/generate/) and [deploy on the web](https://collectionbuilder.github.io/cb-docs/docs/deploy/))
-
-Please feel free to ask questions in the main [CollectionBuilder discussion forum](https://github.com/CollectionBuilder/collectionbuilder.github.io/discussions).
-
-----------
-
-## CollectionBuilder 
-
-<https://collectionbuilder.github.io/>
-
-CollectionBuilder is a project of University of Idaho Library's [Center for Digital Inquiry and Learning](https://cdil.lib.uidaho.edu) (CDIL) following the [Lib-Static](https://lib-static.github.io/) methodology. 
-Powered by the open source static site generator [Jekyll](https://jekyllrb.com/) and a modern static web stack, it puts collection metadata to work building beautiful sites.
-
-The basic theme is created using [Bootstrap](https://getbootstrap.com/).
-Metadata visualizations are built using open source libraries such as [DataTables](https://datatables.net/), [Leafletjs](http://leafletjs.com/), [Spotlight gallery](https://github.com/nextapps-de/spotlight), [lazysizes](https://github.com/aFarkas/lazysizes), and [Lunr.js](https://lunrjs.com/).
-Object metadata is exposed using [Schema.org](http://schema.org) and [Open Graph protocol](http://ogp.me/) standards.
-
-Questions can be directed to **collectionbuilder.team@gmail.com**
-
-## License
-
-CollectionBuilder documentation and general web content is licensed [Creative Commons Attribution-ShareAlike 4.0 International](http://creativecommons.org/licenses/by-sa/4.0/). 
-This license does *NOT* include any objects or images used in digital collections, which may have individually applied licenses described by a "rights" field.
-CollectionBuilder code is licensed [MIT](https://github.com/CollectionBuilder/collectionbuilder-csv/blob/master/LICENSE). 
-This license does not include external dependencies included in the `assets/lib` directory, which are covered by their individual licenses.
+## Known limitations
+- CollectionBuilder shows a record's direct children on its page, but there is no full tree view or breadcrumb beyond that; deeper levels are reached via parent pages.
+- Tested: builds cleanly with Jekyll locally and generates a page for every level. `_config.yml` has `page_gen` set so series and files get their own pages (stock CB only makes pages for top-level records). If a GitHub build fails, check the Actions tab.
+- The 4 rows are SAMPLE data; delete them.
