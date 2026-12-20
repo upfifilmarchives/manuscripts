@@ -9,9 +9,9 @@
 #
 # site domain, full URL to the production location of your collection
 # SET THESE after creating your repo, e.g. url: https://YOURNAME.github.io  baseurl: /upfi-archives
-url: 
+url: https://upfifilmarchives.github.io
 # path to location on the domain if necessary e.g. /digital/hjccc
-baseurl: 
+baseurl: /manuscripts
 # location of code, the full url to your github repository
 source-code: https://github.com/CollectionBuilder/collectionbuilder-csv
 
