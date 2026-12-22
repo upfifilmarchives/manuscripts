@@ -10,6 +10,7 @@ layout: default
     <a class="btn btn-light" href="{{ '/browse.html' | relative_url }}">Browse all records</a>
     <a class="btn btn-outline-light" href="{{ '/finding-aid.html' | relative_url }}">Open full finding aid</a>
   </div>
+  <div class="stats"><div class="stat"><b>{{ fonds.size }}</b><span>collection{% if fonds.size != 1 %}s{% endif %}</span></div><div class="stat"><b>{{ all.size }}</b><span>described record{% if all.size != 1 %}s{% endif %}</span></div></div>
   {{ content }}
   <h2 class="mt-4">Collections</h2>
   <div class="coll-grid">
