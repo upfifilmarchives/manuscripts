@@ -29,7 +29,7 @@ All descriptions live in one spreadsheet: `_data/upfi-isadg-metadata.csv`. Every
 
 Fields are grouped in the seven ISAD(G) areas (3.1 to 3.7), with ISAD(G)'s element names and numbers. The six essential elements (reference code, title, dates, level of description, extent and medium, name of creator) are marked, and outlined when they are empty.
 
-Name of creator, subject access points and place access points are chosen from the **authority lists**: start typing and pick a suggested term. A term that is not in the list is shown in amber with **add to list**. The **Authority lists** tab is where you manage the lists. Renaming a term there updates every record that uses it, and renaming it to an existing term merges the two. Names follow ISAAR(CPF): type of entity, dates of existence, other forms of name and history, which appear on the public authority record page. After changing the lists, click **Download authority list** and replace `_data/upfi-authorities.csv`, as you do for the records.
+Name of creator, subject access points and place access points are chosen from the **authority lists**: start typing and pick a suggested term. A term that is not in the list is shown in amber with **add to list**. The **Authority lists** tab is where you manage the lists. Renaming a term there updates every record that uses it, and renaming it to an existing term merges the two. Names follow ISAAR(CPF) and each one gets a public authority record page with the identity (5.1), description (5.2), relationships (5.3) and control (5.4) areas. The essential elements are the authority record identifier, type of entity and dates of existence; the form warns when they are missing and gives new names the next identifier (`UPFI-AR-0001`, `UPFI-AR-0002`, …). Places, occupations and related names take several values separated by semicolons. Write a related name as `Name (relationship)`, e.g. `Example Studios (employer)`; it links to that name's record if one exists. After changing the lists, click **Download authority list** and replace `_data/upfi-authorities.csv`, as you do for the records.
 
 Edits are kept in your browser as a draft until you download them. The form cannot change the live site by itself. Only one person should edit at a time, because the downloaded file replaces the whole spreadsheet.
 
@@ -52,7 +52,7 @@ The first four rows are SAMPLE records. Delete them before going live.
 | To change | Edit |
 |-----------|------|
 | ISAD(G) areas and elements: labels, order, essential elements, help text, which fields use authority lists, which values become links | `_data/isadg-areas.yml` (record pages, the entry form and the exports all read this file) |
-| Authority lists: names (ISAAR(CPF)), subjects, places. One row per term; `type` is `name`, `subject` or `place` | `_data/upfi-authorities.csv` |
+| Authority lists: names (ISAAR(CPF)), subjects, places. One row per term; `type` is `name`, `subject` or `place`. Name columns: `identifier`, `entity_type`, `dates_of_existence`, `other_forms`, `history`, `places`, `occupations`, `related_names`, `sources`. Subject and place columns: `scope_note`, `vocabulary` (e.g. LCSH, Local) | `_data/upfi-authorities.csv` |
 | Repository name, address, contact, opening times (Archival institution page and footer) | `_data/repository.yml` |
 | Menu and footer links | `_data/config-nav.csv` |
 | Site title, tagline, URL | `_config.yml` |

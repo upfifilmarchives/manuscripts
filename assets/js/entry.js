@@ -19,11 +19,12 @@ var CHILD = {'Fonds':['Sub-fonds','Series','File'],'Sub-fonds':['Sub-fonds','Ser
 var CODE = {'Sub-fonds':'SF','Series':'S','Sub-series':'SS','File':'F','Item':'I'};
 
 /* authority lists: one CSV, one row per term; names follow ISAAR(CPF) */
-var AUTH_COLS = ['type','term','entity_type','dates_of_existence','other_forms','history','scope_note','source'];
+var AUTH_COLS = ['type','term','identifier','entity_type','dates_of_existence','other_forms','history','places','occupations','related_names','sources','scope_note','vocabulary'];
+var AUTH_PREFIX = 'UPFI-AR-';
 var AUTH_TYPES = {
-  name:    {label:'Names', what:'people, families and organizations (creators)', extra:[['entity_type','Type of entity (ISAAR 5.1.1)','entity'],['dates_of_existence','Dates of existence (5.2.1)'],['other_forms','Other forms of name (5.1.5)'],['history','History (5.2.2)','t']]},
-  subject: {label:'Subjects', what:'topics', extra:[['scope_note','Scope note'],['source','Source vocabulary']]},
-  place:   {label:'Places', what:'geographic names', extra:[['scope_note','Scope note'],['source','Source vocabulary']]}
+  name:    {label:'Names', what:'people, families and organizations (creators)', extra:[['identifier','Identifier (ISAAR 5.4.1)','',true],['entity_type','Type of entity (5.1.1)','entity',true],['dates_of_existence','Dates of existence (5.2.1)','',true],['other_forms','Other forms of name (5.1.5)'],['history','History (5.2.2)','t'],['places','Places (5.2.3)'],['occupations','Occupations, functions (5.2.5)'],['related_names','Related names (5.3)','t'],['sources','Sources (5.4.8)','t']]},
+  subject: {label:'Subjects', what:'topics', extra:[['scope_note','Scope note'],['vocabulary','Source vocabulary (e.g. LCSH, Local)']]},
+  place:   {label:'Places', what:'geographic names', extra:[['scope_note','Scope note'],['vocabulary','Source vocabulary (e.g. LCSH, Local)']]}
 };
 var ENTITY_TYPES = ['Person','Family','Corporate body'];
 
@@ -47,7 +48,9 @@ function norm(rows){
 }
 function normAuth(rows){
   return rows.filter(function(a){return a && a.term && AUTH_TYPES[String(a.type||'').trim().toLowerCase()]}).map(function(a){
-    var o={}; AUTH_COLS.forEach(function(k){o[k]=a[k]==null?'':String(a[k]).trim()}); o.type=o.type.toLowerCase(); return o;
+    var o={}; AUTH_COLS.forEach(function(k){o[k]=a[k]==null?'':String(a[k]).trim()}); o.type=o.type.toLowerCase();
+    if(!o.vocabulary && a.source) o.vocabulary=String(a.source).trim(); /* older lists used a "source" column */
+    return o;
   });
 }
 function load(){
@@ -71,6 +74,16 @@ function stat(){ $('stat').textContent = R.length+' records · '+A.length+' auth
 function split(v){ return String(v||'').split(';').map(function(t){return t.trim()}).filter(Boolean) }
 function authOf(type){ return A.filter(function(a){return a.type===type}) }
 function findAuth(type,t){ t=String(t).trim().toLowerCase(); for(var i=0;i<A.length;i++) if(A[i].type===type && A[i].term.toLowerCase()===t) return A[i]; return null }
+function nextAuthId(){ var n=0; A.forEach(function(a){ var m=String(a.identifier||'').match(/(\d+)\s*$/); if(a.type==='name' && m) n=Math.max(n,+m[1]) }); n++; return AUTH_PREFIX+('000'+n).slice(-4) }
+function authIssues(){
+  var out=[], ids={};
+  authOf('name').forEach(function(a){
+    var miss=AUTH_TYPES.name.extra.filter(function(x){return x[3] && !a[x[0]]}).map(function(x){return x[1].replace(/ \(.*$/,'').toLowerCase()});
+    if(miss.length) out.push('“'+esc(a.term)+'” is missing ISAAR(CPF) essential elements: '+esc(miss.join(', '))+'.');
+    if(a.identifier){ if(ids[a.identifier]) out.push('Identifier '+esc(a.identifier)+' is used by both “'+esc(ids[a.identifier])+'” and “'+esc(a.term)+'”.'); ids[a.identifier]=a.term }
+  });
+  return out;
+}
 function authFieldsOf(type){ return AUTH_FIELDS.filter(function(f){return f.authority===type}) }
 function usage(type,term){ var n=0, fs=authFieldsOf(type); R.forEach(function(r){ if(fs.some(function(f){return split(r[f.key]).indexOf(term)>=0})) n++ }); return n }
 function unlisted(type){ var seen={}; authFieldsOf(type).forEach(function(f){ R.forEach(function(r){ split(r[f.key]).forEach(function(t){ if(!findAuth(type,t)) seen[t]=(seen[t]||0)+1 }) }) }); return seen }
@@ -153,7 +166,8 @@ function formHtml(){
 /* ---------- authority lists tab ---------- */
 function authHtml(){
   var h = '<div class="box"><b>Authority lists</b> keep access points consistent: each name, subject and place is written one way, and the form suggests only these terms. '+
-    'Names follow ISAAR(CPF); their history appears on the public authority record page. '+
+    'Names follow ISAAR(CPF) and appear as authority record pages on the public site. Columns marked <span class="ess">essential</span> are ISAAR(CPF) essential elements; new names get the next identifier automatically. '+
+    'Separate several places, occupations or related names with a semicolon; write a related name as <i>Name (relationship)</i>, e.g. <i>Example Studios (employer)</i>. '+
     'Changes here are kept in this browser with your draft. When done, click <b>Download authority list</b> and replace <code>_data/'+esc(AUTH_FILE)+'</code> in the repository.'+
     '<div class="bar" style="margin:10px 0 0"><button class="pri" id="b-adl">Download authority list</button><button id="b-aopen">Open authority CSV…</button>'+
     (authDirty?'<span class="help">Authority lists changed since the last download.</span>':'')+'</div></div>';
@@ -163,7 +177,7 @@ function authHtml(){
     rows.sort(function(x,y){return x[0].term.localeCompare(y[0].term)});
     var un = unlisted(type), unk = Object.keys(un).sort();
     h += '<fieldset><legend>'+T.label+' <span class="isad">'+rows.length+'</span></legend><p class="help area-note">'+esc(T.what.charAt(0).toUpperCase()+T.what.slice(1))+'. Used in: '+authFieldsOf(type).map(function(f){return esc(f.label)}).join(', ')+'. Renaming a term updates every record that uses it; renaming it to an existing term merges the two.</p>';
-    h += '<div class="gridwrap auth-table"><table><thead><tr><th>Authorized term</th>'+T.extra.map(function(x){return '<th>'+esc(x[1])+'</th>'}).join('')+'<th>Records</th><th></th></tr></thead><tbody>';
+    h += '<div class="gridwrap auth-table"><table><thead><tr><th>Authorized term</th>'+T.extra.map(function(x){return '<th>'+esc(x[1])+(x[3]?' <span class="ess">essential</span>':'')+'</th>'}).join('')+'<th>Records</th><th></th></tr></thead><tbody>';
     h += rows.map(function(p){ var a=p[0], i=p[1], n=usage(type,a.term);
       return '<tr><td><input data-ai="'+i+'" data-ac="term" value="'+esc(a.term)+'"></td>'+T.extra.map(function(x){
         if(x[2]==='entity') return '<td><select data-ai="'+i+'" data-ac="'+x[0]+'"><option value=""></option>'+ENTITY_TYPES.map(function(e){return '<option'+(a[x[0]]===e?' selected':'')+'>'+e+'</option>'}).join('')+'</select></td>';
@@ -173,6 +187,8 @@ function authHtml(){
     }).join('') || '<tr><td colspan="'+(T.extra.length+3)+'" class="help">No terms yet.</td></tr>';
     h += '</tbody></table></div>';
     h += '<div class="bar" style="margin:10px 0 0"><input class="add-term" data-anew="'+type+'" placeholder="New '+T.label.toLowerCase().replace(/s$/,'')+'…" style="max-width:320px"><button type="button" data-aadd="'+type+'">＋ Add term</button></div>';
+    var iss = type==='name' ? authIssues() : [];
+    if(iss.length) h += '<div class="box warn" style="margin:12px 0 0"><b>ISAAR(CPF) check:</b><ul style="margin:4px 0 0">'+iss.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></div>';
     if(unk.length) h += '<div class="box warn" style="margin:12px 0 0"><b>In use but not in the list:</b> '+unk.map(function(t){return '<span class="term unlisted">'+esc(t)+' <small>('+un[t]+')</small><button type="button" class="term-add" data-addauth="'+type+'" data-term="'+esc(t)+'">add to list</button></span>'}).join(' ')+'</div>';
     h += '</fieldset>';
   });
@@ -194,7 +210,7 @@ function renameAuth(i,to){
 function addAuth(type,term){
   term=String(term||'').trim(); if(!term) return false;
   if(findAuth(type,term)){ msg('“'+esc(term)+'” is already in the '+AUTH_TYPES[type].label.toLowerCase()+' list.','warn'); return false }
-  var o={}; AUTH_COLS.forEach(function(k){o[k]=''}); o.type=type; o.term=term; if(type!=='name') o.source='Local';
+  var o={}; AUTH_COLS.forEach(function(k){o[k]=''}); o.type=type; o.term=term; if(type==='name') o.identifier=nextAuthId(); else o.vocabulary='Local';
   A.push(o); saveAuth(); return true;
 }
 
@@ -356,12 +372,12 @@ $('t-form').onclick=function(){tab='form';render()}; $('t-grid').onclick=functio
 $('view').addEventListener('click',function(e){
   var b;
   if((b=e.target.closest('[data-rmterm]'))){ var r=get(sel), k=b.getAttribute('data-rmterm'), ts=split(r[k]); ts.splice(+b.getAttribute('data-i'),1); r[k]=ts.join('; '); touch(r); save(); rerenderKeepFocus(); return }
-  if((b=e.target.closest('[data-addauth]'))){ var type=b.getAttribute('data-addauth'), term=b.getAttribute('data-term'); if(addAuth(type,term)) msg('Added “'+esc(term)+'” to the '+AUTH_TYPES[type].label.toLowerCase()+' authority list.'+(type==='name'?' Fill in its type of entity, dates and history in the Authority lists tab.':'')); rerenderKeepFocus(); return }
+  if((b=e.target.closest('[data-addauth]'))){ var type=b.getAttribute('data-addauth'), term=b.getAttribute('data-term'); if(addAuth(type,term)) msg('Added “'+esc(term)+'” to the '+AUTH_TYPES[type].label.toLowerCase()+' authority list.'+(type==='name'?' Fill in its type of entity, dates of existence and history in the Authority lists tab.':'')); rerenderKeepFocus(); return }
   if((b=e.target.closest('[data-aadd]'))){ var ty=b.getAttribute('data-aadd'), inp=document.querySelector('[data-anew="'+ty+'"]'); if(addAuth(ty,inp.value)) msg('Added “'+esc(inp.value.trim())+'”.'); rerenderKeepFocus('[data-anew="'+ty+'"]'); return }
   if((b=e.target.closest('[data-adel]'))){ var i=+b.getAttribute('data-adel'), a=A[i], n=usage(a.type,a.term);
     if(n){ msg('“'+esc(a.term)+'” is used in '+n+' record'+(n>1?'s':'')+'. Rename it to another term to merge them, or remove it from those records first.','warn'); return }
     A.splice(i,1); saveAuth(); msg('Deleted “'+esc(a.term)+'”.'); rerenderKeepFocus(); return }
-  if(e.target.id==='b-adl'){ saveFile(AUTH_FILE, authCSV()); authDirty=false; save(); msg('Downloaded <code>'+esc(AUTH_FILE)+'</code>. Copy it over <code>_data/'+esc(AUTH_FILE)+'</code> in the repository, commit and push.'); render(); return }
+  if(e.target.id==='b-adl'){ saveFile(AUTH_FILE, authCSV()); authDirty=false; save(); var iss=authIssues(); render(); msg('Downloaded <code>'+esc(AUTH_FILE)+'</code>. Copy it over <code>_data/'+esc(AUTH_FILE)+'</code> in the repository, commit and push.'+(iss.length?'<br><b>Check before publishing:</b><ul style="margin:4px 0 0">'+iss.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>':''), iss.length?'warn':'ok'); return }
   if(e.target.id==='b-aopen'){ $('f-open').click(); return }
   var t=e.target.closest('[data-id]'); if(t){ sel=t.getAttribute('data-id'); pendingDel=false; render(); return }
   var rw=e.target.closest('[data-row]'); if(rw){ sel=rw.getAttribute('data-row'); tab='form'; render(); return }
