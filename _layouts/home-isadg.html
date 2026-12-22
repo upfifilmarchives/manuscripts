@@ -23,7 +23,7 @@ layout: default
   </section>
 
   <div class="home-cols">
-    <nav class="browse-by" aria-label="Browse by">
+    <nav class="browse-by card-flat" aria-label="Browse by">
       <div class="panel-h">Browse by</div>
       <a href="{{ '/browse.html' | relative_url }}"><span>Archival descriptions</span><b>{{ all.size }}</b></a>
       <a href="{{ '/names.html' | relative_url }}"><span>Authority records</span><b>{{ names.size }}</b></a>
@@ -35,22 +35,21 @@ layout: default
 
     <div>
       {{ content }}
-      <h2 class="h4">Collections <small class="muted">({{ fonds.size }})</small></h2>
+      <h2 class="section-h">Collections <small>{{ fonds.size }}</small></h2>
       <div class="coll-grid">
         {% for f in fonds %}
-        <a class="coll-card" href="{{ '/items/' | append: f.objectid | append: '.html' | relative_url }}">
+        <a class="coll-card card-flat" href="{{ '/items/' | append: f.objectid | append: '.html' | relative_url }}">
           <span class="pill lv-fonds">{{ f.level_of_description }}</span>
           <b>{{ f.title | escape }}</b>
-          <small>{{ f.reference_code }}{% if f.date %} · {{ f.date }}{% endif %}</small>
-          {% if f.extent %}<small>{{ f.extent }}</small>{% endif %}
+          <span class="coll-meta">{{ f.reference_code }}{% if f.date %} · {{ f.date }}{% endif %}{% if f.extent %}<br>{{ f.extent }}{% endif %}</span>
           {% if f.scope_content %}<span class="coll-sc">{{ f.scope_content | strip_newlines | truncate: 200 | escape }}</span>{% endif %}
         </a>
         {% endfor %}
       </div>
 
       {% if recent.size > 0 %}
-      <h2 class="h4 mt-4">Recently described</h2>
-      <ul class="recent">
+      <h2 class="section-h mt-5">Recently described</h2>
+      <ul class="recent card-flat">
         {% for r in recent limit: 6 %}{% assign s = r.level_of_description | default: "x" | downcase | replace: " ", "-" %}
         <li><span class="pill lv-{{ s }}">{{ r.level_of_description }}</span> <a href="{{ '/items/' | append: r.objectid | append: '.html' | relative_url }}">{{ r.title | escape }}</a> <small class="muted">{{ r.reference_code }} · described {{ r.description_date }}</small></li>
         {% endfor %}

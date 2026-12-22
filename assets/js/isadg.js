@@ -189,7 +189,7 @@
     if (!list.length) return '';
     return '<ul class="tree">' + list.map(function (r) {
       var ch = db.kids(r.objectid), isCur = r.objectid === current;
-      var label = '<a href="' + itemUrl(r) + '"' + (isCur ? ' aria-current="page" class="cur"' : '') + '>' + esc(r.title) + '</a> <small class="lvm">' + esc(r.level_of_description) + '</small>';
+      var label = '<span class="dot ' + lvClass(r.level_of_description) + '" title="' + esc(r.level_of_description) + '"></span><a href="' + itemUrl(r) + '"' + (isCur ? ' aria-current="page" class="cur"' : '') + ' title="' + esc(r.level_of_description) + '">' + esc(r.title) + '</a>';
       if (!ch.length) return '<li>' + label + '</li>';
       return '<li><details' + (open[r.objectid] ? ' open' : '') + '><summary>' + label + '</summary>' + treeHtml(db, ch, current, open) + '</details></li>';
     }).join('') + '</ul>';
@@ -373,6 +373,7 @@
       var hist = own.filter(function (r) { return r.admin_bio_history; })[0];
       var all = db.rows.filter(function (r) { return db.creators(r).indexOf(name) >= 0; }).length;
       document.title = name + ' | ' + document.title.split(' | ').pop();
+      el.classList.add('card-flat', 'page-card');
       el.innerHTML = '<nav class="crumbs"><a href="' + ROOT + '/names.html">Authority records</a> › ' + esc(name) + '</nav>' +
         '<p class="desc-ref"><span class="pill lv-name">Name</span></p><h1 class="record-title">' + esc(name) + '</h1>' +
         '<details class="area" open><summary><h2>Identity area</h2></summary><div class="area-body"><div class="field"><h3>Authorized form of name</h3><div class="field-v">' + esc(name) + '</div></div></div></details>' +
@@ -398,7 +399,7 @@
       if (!r) {
         var roots = db.kids('');
         el.innerHTML = roots.map(function (f) {
-          return '<section class="fa-coll"><div class="fa-coll-h">' + pill(f) + ' <a href="' + itemUrl(f) + '"><b>' + esc(f.title) + '</b></a> <small class="muted">' + esc(f.reference_code) + (f.date ? ' · ' + esc(f.date) : '') + '</small>' +
+          return '<section class="fa-coll card-flat"><div class="fa-coll-h">' + pill(f) + ' <a href="' + itemUrl(f) + '"><b>' + esc(f.title) + '</b></a> <small class="muted">' + esc(f.reference_code) + (f.date ? ' · ' + esc(f.date) : '') + '</small>' +
             '<a class="btn btn-sm btn-outline-primary ms-auto" href="?id=' + encodeURIComponent(f.objectid) + '">Printable finding aid</a></div>' +
             treeHtml(db, db.kids(f.objectid), null, db.rows.reduce(function (o, x) { o[x.objectid] = true; return o; }, {})) + '</section>';
         }).join('') || '<p class="muted">No descriptions yet.</p>';

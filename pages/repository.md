@@ -7,7 +7,8 @@ permalink: /repository.html
 {%- assign all = site.data[site.metadata] -%}
 {%- assign fonds = all | where_exp: "i", "i.parentid == nil or i.parentid == empty" -%}
 <nav class="crumbs">Archival institution</nav>
-<h1 class="record-title">{{ repo.name }}</h1>
+<div class="card-flat page-card">
+<h1 class="record-title mb-2">{{ repo.name }}</h1>
 {% assign rows = "identifier:Identifier|address:Address|telephone:Telephone|email:Email|website:Website|history:History|opening_times:Opening times|access_conditions:Conditions and requirements|reproduction_services:Reproduction services" | split: "|" %}
 <details class="area" open><summary><h2>Institution</h2></summary><div class="area-body">
 {% for r in rows %}{% assign b = r | split: ":" %}{% assign v = repo[b[0]] %}{% if v and v != "" %}
@@ -17,4 +18,5 @@ permalink: /repository.html
 <details class="area" open><summary><h2>Holdings <small>({{ fonds.size }})</small></h2></summary><div class="area-body">
 <ul class="ctx-list">{% for f in fonds %}<li><span class="pill lv-fonds">{{ f.level_of_description }}</span> <a href="{{ '/items/' | append: f.objectid | append: '.html' | relative_url }}">{{ f.title | escape }}</a> <small class="muted">{{ f.reference_code }}{% if f.date %} · {{ f.date }}{% endif %}</small></li>{% endfor %}</ul>
 </div></details>
-<p class="small muted">Edit these details in <code>_data/repository.yml</code>.</p>
+</div>
+<p class="small muted mt-3">Edit these details in <code>_data/repository.yml</code>.</p>

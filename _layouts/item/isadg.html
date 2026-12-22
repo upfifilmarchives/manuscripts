@@ -33,7 +33,7 @@ item-meta: true
   </nav>
 
   <div class="desc-cols">
-    <aside class="desc-tree" aria-label="Holdings">
+    <aside class="desc-tree card-flat" aria-label="Holdings">
       <div class="panel-h">Holdings</div>
       <input type="search" class="form-control form-control-sm tree-filter" placeholder="Quick search in this collection" aria-label="Quick search in this collection" data-tree-filter="isadg-tree">
       <div id="isadg-tree" data-current="{{ page.objectid }}" data-root="{{ top.objectid }}">
@@ -41,9 +41,9 @@ item-meta: true
       </div>
     </aside>
 
-    <article class="desc-main">
+    <article class="desc-main card-flat">
       <header class="desc-head">
-        <p class="desc-ref"><span class="pill lv-{{ lvslug }}">{{ page.level_of_description }}</span> {{ page.reference_code }}</p>
+        <p class="desc-ref"><span class="pill lv-{{ lvslug }}">{{ page.level_of_description }}</span><span>{{ page.reference_code }}</span>{% if page.date %}<span>· {{ page.date }}</span>{% endif %}</p>
         <h1 class="record-title">{{ page.title | escape }}</h1>
         {% if chain.size > 0 %}<p class="desc-partof">Part of <a href="{{ '/items/' | append: top.objectid | append: '.html' | relative_url }}">{{ top.title | escape }}</a></p>{% endif %}
       </header>
@@ -93,7 +93,7 @@ item-meta: true
       {% endif %}
     </article>
 
-    <aside class="desc-context" aria-label="Actions and related access points">
+    <aside class="desc-context card-flat" aria-label="Actions and related access points">
       <section>
         <div class="panel-h">Clipboard</div>
         <button type="button" class="btn btn-sm btn-outline-primary w-100" data-clip="{{ page.objectid }}">Add to clipboard</button>
@@ -112,7 +112,7 @@ item-meta: true
           <li><button type="button" class="btn btn-link p-0" onclick="window.print()">Print this page</button></li>
         </ul>
       </section>
-      {% assign ap = "creator:Related people and organizations:name|subject:Related subjects:subject|location:Related places:place" | split: "|" %}
+      {% assign ap = "creator:People and organizations:name|subject:Related subjects:subject|location:Related places:place" | split: "|" %}
       {% for a in ap %}{% assign bits = a | split: ":" %}{% assign apkey = bits[0] %}{% assign aplink = bits[2] %}{% assign v = page[apkey] %}{% if apkey == "creator" and v == nil %}{% assign v = inh_creator %}{% endif %}
       {% if v and v != "" %}
       <section>

@@ -4,9 +4,9 @@ title: Archival descriptions
 permalink: /browse.html
 ---
 <div class="container-xxl py-4" id="isadg-browse">
-  <h1 class="h2 mb-3">Browse archival descriptions</h1>
+  <h1 class="page-h">Browse archival descriptions</h1>
   <div class="browse-cols">
-    <aside class="browse-facets" aria-label="Narrow your results"></aside>
+    <aside class="browse-facets card-flat" aria-label="Narrow your results"></aside>
     <div>
       <form class="browse-bar" role="search">
         <input name="q" type="search" class="form-control" placeholder="Search archival descriptions" aria-label="Search archival descriptions">
