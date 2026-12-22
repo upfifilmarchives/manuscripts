@@ -376,6 +376,12 @@
       var own = db.rows.filter(function (r) { return split(r.creator).indexOf(name) >= 0; });
       var hist = a.history ? null : own.filter(function (r) { return r.admin_bio_history; })[0];
       var all = db.rows.filter(function (r) { return db.creators(r).indexOf(name) >= 0; }).length;
+      /* 5.3: "Name (relationship)"; names that have their own record become links */
+      var rel = split(a.related_names).map(function (t) {
+        var m = t.match(/^(.*?)\s*\(([^)]*)\)\s*$/), n = m ? m[1] : t, how = m ? m[2] : '';
+        var known = db.authority('name', n) || db.rows.some(function (r) { return split(r.creator).indexOf(n) >= 0; });
+        return '<li>' + (known ? '<a href="' + nameUrl(n) + '">' + esc(n) + '</a>' : esc(n)) + (how ? ' <small class="muted">' + esc(how) + '</small>' : '') + '</li>';
+      });
       var row = function (label, v) { return v ? '<div class="field"><h3>' + label + '</h3><div class="field-v">' + v + '</div></div>' : ''; };
       document.title = name + ' | ' + document.title.split(' | ').pop();
       el.classList.add('card-flat', 'page-card');
@@ -383,10 +389,19 @@
         '<p class="desc-ref"><span class="pill lv-name">' + esc(a.entity_type || 'Name') + '</span>' + (a.dates_of_existence ? '<span>' + esc(a.dates_of_existence) + '</span>' : '') + '</p><h1 class="record-title">' + esc(name) + '</h1>' +
         '<details class="area" open><summary><h2>5.1 Identity area</h2></summary><div class="area-body">' +
           row('Type of entity', esc(a.entity_type)) + row('Authorized form(s) of name', esc(name)) + row('Other form(s) of name', esc(a.other_forms)) + '</div></details>' +
-        ((a.dates_of_existence || a.history || hist) ? '<details class="area" open><summary><h2>5.2 Description area</h2></summary><div class="area-body">' +
+        ((a.dates_of_existence || a.history || hist || a.places || a.occupations) ? '<details class="area" open><summary><h2>5.2 Description area</h2></summary><div class="area-body">' +
           row('Dates of existence', esc(a.dates_of_existence)) +
           row('History', a.history ? text(a.history) : hist ? text(hist.admin_bio_history) + '<p class="muted small mt-2">From the description of <a href="' + itemUrl(hist) + '">' + esc(hist.title) + '</a>.</p>' : '') +
+          row('Places', esc(split(a.places).join('; '))) +
+          row('Functions, occupations and activities', esc(split(a.occupations).join('; '))) +
           '</div></details>' : '') +
+        (rel.length ? '<details class="area" open><summary><h2>5.3 Relationships area</h2></summary><div class="area-body">' +
+          row('Related corporate bodies, persons or families', '<ul class="ctx-list">' + rel.join('') + '</ul>') + '</div></details>' : '') +
+        ((a.identifier || a.sources) ? '<details class="area" open><summary><h2>5.4 Control area</h2></summary><div class="area-body">' +
+          row('Authority record identifier', esc(a.identifier)) +
+          row('Institution identifier', esc(db.repo && db.repo.identifier)) +
+          row('Rules and/or conventions', 'ISAAR(CPF) 2nd ed.') +
+          row('Sources', a.sources ? text(a.sources) : '') + '</div></details>' : '') +
         '<details class="area" open><summary><h2>Related archival descriptions</h2></summary><div class="area-body"><div class="field"><h3>Creator of</h3><div class="field-v">' +
         (own.length ? '<ul class="ctx-list">' + own.map(function (r) { return '<li>' + pill(r) + ' <a href="' + itemUrl(r) + '">' + esc(r.title) + '</a> <small class="muted">' + esc(r.reference_code) + (r.date ? ' · ' + esc(r.date) : '') + '</small></li>'; }).join('') + '</ul>' : '<p class="muted mb-0">No descriptions yet.</p>') +
         (all ? '<p class="mt-2 mb-0"><a class="btn btn-sm btn-outline-primary" href="' + browseUrl({ name: name, top: '0' }) + '">Browse all ' + plural(all, 'description') + ' by this creator</a></p>' : '') + '</div></div></div></details>';

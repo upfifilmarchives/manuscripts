@@ -1,6 +1,6 @@
-type,term,entity_type,dates_of_existence,other_forms,history,scope_note,source
-name,Example Filmmaker,Person,1925-1990,,SAMPLE authority record; replace with a biographical history.,,
-subject,film,,,,,Moving images and their production.,Local
-subject,manuscripts,,,,,,Local
-subject,screenplays,,,,,"Scripts, treatments and shooting scripts for films.",Local
-place,Philippines,,,,,,Local
+type,term,identifier,entity_type,dates_of_existence,other_forms,history,places,occupations,related_names,sources,scope_note,vocabulary
+name,Example Filmmaker,UPFI-AR-0001,Person,1925-1990,,SAMPLE authority record; replace with a biographical history.,Philippines,Screenwriter; Director,,SAMPLE: list the sources used to write this record.,,
+subject,film,,,,,,,,,,Moving images and their production.,Local
+subject,manuscripts,,,,,,,,,,,Local
+subject,screenplays,,,,,,,,,,"Scripts, treatments and shooting scripts for films.",Local
+place,Philippines,,,,,,,,,,,Local
