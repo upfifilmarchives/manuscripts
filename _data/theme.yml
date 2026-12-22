@@ -109,8 +109,8 @@ bootswatch: # leave blank or comment out for plain bootstrap
 
 # THEME FONTS [optional!]
 base-font-size: 1em
-text-color: "#1b1d21"
-link-color: "#a8341f"
+text-color: "#1d1a17"
+link-color: "#7b1113"
 base-font-family: "'Public Sans', system-ui, sans-serif"
 font-cdn: '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">'
 
