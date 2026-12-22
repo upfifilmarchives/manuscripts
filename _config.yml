@@ -21,7 +21,7 @@ source-code: https://github.com/CollectionBuilder/collectionbuilder-csv
 # title of site appears in banner
 title: UPFI Film Archives and Library
 # tagline, a short phrase that will appear throughout the site in the top banner
-tagline: Manuscript collection finding aids (ISAD(G))
+tagline: Manuscript collection finding aids
 # description appears in meta tags and other locations
 # this description might appear in search result lists, keep around 160 characters max
 description: "Archival descriptions of the manuscript collection of the UPFI Film Archives and Library, structured after ISAD(G)."
