@@ -1,0 +1,57 @@
+---
+# ISAD(G) record page: tree sidebar, breadcrumb path, children, and the seven ISAD(G) areas
+layout: default
+item-meta: true
+---
+{%- assign all = site.data[site.metadata] -%}
+{%- assign pid = page.parentid | default: "" -%}
+{%- assign chain = "" | split: "," -%}
+{%- for i in (1..10) -%}{%- if pid != "" -%}{%- assign par = all | where: "objectid", pid | first -%}{%- if par -%}{%- assign chain = chain | push: par.objectid -%}{%- assign pid = par.parentid | default: "" -%}{%- else -%}{%- assign pid = "" -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+{%- assign chain = chain | reverse -%}
+{%- assign children = all | where: "parentid", page.objectid -%}
+{%- assign lvslug = page.level_of_description | default: "x" | downcase | replace: " ", "-" -%}
+<div class="container py-4">
+  <div class="record-cols">
+    <aside class="record-side" aria-label="Collection hierarchy">
+      <b class="side-h">Hierarchy</b>
+      <div id="isadg-tree" data-current="{{ page.objectid }}"><noscript><a href="{{ '/finding-aid.html' | relative_url }}">Open the full finding aid</a></noscript></div>
+    </aside>
+    <div class="record-main">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="{{ '/' | relative_url }}">Collections</a>
+        {%- for cid in chain %} › {% assign c = all | where: "objectid", cid | first %}<a href="{{ '/items/' | append: cid | append: '.html' | relative_url }}">{{ c.title }}</a>{% endfor %} › {{ page.title }}
+      </nav>
+      <span class="pill lv-{{ lvslug }}">{{ page.level_of_description }}</span>
+      <small class="meta">{{ page.reference_code }}{% if page.date %} · {{ page.date }}{% endif %}{% if page.extent %} · {{ page.extent }}{% endif %}</small>
+      <h1 class="record-title">{{ page.title }}</h1>
+      {% if page.scope_content %}<p class="lead-scope">{{ page.scope_content }}</p>{% endif %}
+
+      {% if page.image_small or page.object_location %}
+      <div class="my-3">{% include item/item-thumb.html %}</div>
+      {% endif %}
+      {{ content }}
+
+      {% if children.size > 0 %}
+      <h2 class="h4 mt-4">Contains</h2>
+      <div class="contains">
+        {% for ch in children %}
+        {% assign cs = ch.level_of_description | default: "x" | downcase | replace: " ", "-" %}
+        <div class="contains-row"><span class="pill lv-{{ cs }}">{{ ch.level_of_description }}</span> <a href="{{ '/items/' | append: ch.objectid | append: '.html' | relative_url }}">{{ ch.title }}</a> <small>{{ ch.date }}</small></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <h2 class="h4 mt-4">Description</h2>
+      <p class="muted small">Fields are grouped under the seven areas of ISAD(G). Click an area heading to fold it.</p>
+      {% for area in site.data.isadg-areas %}
+      {% capture rows %}{% for f in area.fields %}{% assign v = page[f.key] %}{% if v and v != "" %}<dt>{{ f.label }}</dt><dd>{% if f.key == "creator" or f.key == "subject" %}{% assign parts = v | split: ";" %}{% for t in parts %}<a href="{{ t | strip | url_param_escape | prepend: ':' | prepend: f.key | prepend: '/browse.html?' | relative_url }}">{{ t | strip }}</a>{% unless forloop.last %}; {% endunless %}{% endfor %}{% else %}{{ v }}{% endif %}</dd>{% endif %}{% endfor %}{% endcapture %}
+      {% assign rows = rows | strip %}
+      {% if rows != "" %}
+      <details class="area" open><summary>{{ area.title }}</summary><dl>{{ rows }}</dl></details>
+      {% endif %}
+      {% endfor %}
+      {% if page.subject %}<p class="mt-3"><b>Subjects:</b> {% assign subs = page.subject | split: ";" %}{% for s in subs %}<span class="tag">{{ s | strip }}</span> {% endfor %}</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% include isadg-scripts.html %}

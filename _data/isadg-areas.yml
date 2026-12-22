@@ -1,0 +1,42 @@
+# The seven ISAD(G) areas shown on each record page. Edit labels or move fields here.
+# key = column name in upfi-isadg-metadata.csv
+- title: "1. Identity statement area"
+  fields:
+    - {key: reference_code, label: "Reference code"}
+    - {key: title, label: "Title"}
+    - {key: date, label: "Date(s)"}
+    - {key: level_of_description, label: "Level of description"}
+    - {key: extent, label: "Extent and medium"}
+- title: "2. Context area"
+  fields:
+    - {key: creator, label: "Name of creator"}
+    - {key: admin_bio_history, label: "Administrative / biographical history"}
+    - {key: archival_history, label: "Archival history"}
+    - {key: immediate_source, label: "Immediate source of acquisition"}
+- title: "3. Content and structure area"
+  fields:
+    - {key: scope_content, label: "Scope and content"}
+    - {key: appraisal, label: "Appraisal, destruction and scheduling"}
+    - {key: accruals, label: "Accruals"}
+    - {key: arrangement, label: "System of arrangement"}
+- title: "4. Conditions of access and use area"
+  fields:
+    - {key: access_conditions, label: "Conditions governing access"}
+    - {key: reproduction_conditions, label: "Conditions governing reproduction"}
+    - {key: language, label: "Language of material"}
+    - {key: physical_characteristics, label: "Physical characteristics and technical requirements"}
+    - {key: finding_aids, label: "Finding aids"}
+- title: "5. Allied materials area"
+  fields:
+    - {key: location_of_originals, label: "Existence and location of originals"}
+    - {key: location_of_copies, label: "Existence and location of copies"}
+    - {key: related_units, label: "Related units of description"}
+    - {key: publication_note, label: "Publication note"}
+- title: "6. Notes area"
+  fields:
+    - {key: notes, label: "Note"}
+- title: "7. Description control area"
+  fields:
+    - {key: archivists_note, label: "Archivist's note"}
+    - {key: description_rules, label: "Rules or conventions"}
+    - {key: description_date, label: "Date(s) of descriptions"}

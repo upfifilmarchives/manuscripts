@@ -1,0 +1,3 @@
+---
+---
+[{% assign recs = site.data[site.metadata] %}{% for r in recs %}{% if r.objectid %}{"id":{{ r.objectid | jsonify }},"p":{{ r.parentid | default: "" | jsonify }},"t":{{ r.title | jsonify }},"ref":{{ r.reference_code | default: "" | jsonify }},"lv":{{ r.level_of_description | default: "" | jsonify }},"d":{{ r.date | default: "" | jsonify }},"ext":{{ r.extent | default: "" | jsonify }},"sc":{{ r.scope_content | default: "" | jsonify }}}{% unless forloop.last %},{% endunless %}{% endif %}{% endfor %}]

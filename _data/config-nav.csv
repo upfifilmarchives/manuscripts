@@ -1,8 +1,7 @@
 display_name,stub,dropdown_parent
 Home,/,
 Browse,/browse.html,
+Finding aid,/finding-aid.html,
 Subjects,/subjects.html,
-Places,/locations.html,
-Timeline,/timeline.html,
 Data,/data.html,
 About,/about.html,

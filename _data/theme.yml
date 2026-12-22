@@ -108,11 +108,11 @@ navbar-background: bg-dark
 bootswatch: # leave blank or comment out for plain bootstrap
 
 # THEME FONTS [optional!]
-base-font-size: 1.1em
+base-font-size: 1em
 text-color: "#1b1d21"
 link-color: "#a8341f"
-base-font-family: Georgia, "Times New Roman", serif
-font-cdn: # add font stylesheet, e.g. <link href="https://fonts.googleapis.com/css?family=Roboto&display=swap" rel="stylesheet">
+base-font-family: Inter
+font-cdn: '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">'
 
 # THEME ICONS [optional!]
 # default icons can be overridden or new icons can be added using "icons" object

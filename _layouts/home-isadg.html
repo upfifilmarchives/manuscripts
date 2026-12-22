@@ -1,0 +1,27 @@
+---
+layout: default
+---
+{%- assign all = site.data[site.metadata] -%}
+{%- assign fonds = all | where_exp: "i", "i.parentid == nil or i.parentid == empty" -%}
+<div class="container py-4">
+  <div class="hero">
+    <h1>{{ page.hero-title | default: "Manuscript collections" }}</h1>
+    <p>{{ page.hero-text }}</p>
+    <a class="btn btn-light" href="{{ '/browse.html' | relative_url }}">Browse all records</a>
+    <a class="btn btn-outline-light" href="{{ '/finding-aid.html' | relative_url }}">Open full finding aid</a>
+  </div>
+  {{ content }}
+  <h2 class="mt-4">Collections</h2>
+  <div class="coll-grid">
+    {% for f in fonds %}
+    {% assign n = all | where: "parentid", f.objectid | size %}
+    <a class="coll-card" href="{{ '/items/' | append: f.objectid | append: '.html' | relative_url }}">
+      <span class="pill lv-fonds">{{ f.level_of_description }}</span>
+      <b>{{ f.title }}</b>
+      <small>{{ f.reference_code }} · {{ f.date }}</small>
+      <small>{{ f.extent }}</small>
+      <span class="coll-sc">{{ f.scope_content | truncate: 200 }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
