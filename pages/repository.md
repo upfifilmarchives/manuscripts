@@ -19,4 +19,3 @@ permalink: /repository.html
 <ul class="ctx-list">{% for f in fonds %}<li><span class="pill lv-fonds">{{ f.level_of_description }}</span> <a href="{{ '/items/' | append: f.objectid | append: '.html' | relative_url }}">{{ f.title | escape }}</a> <small class="muted">{{ f.reference_code }}{% if f.date %} · {{ f.date }}{% endif %}</small></li>{% endfor %}</ul>
 </div></details>
 </div>
-{% if repo.address == blank and repo.email == blank and repo.telephone == blank %}<p class="small muted mt-3">Add the address, email, telephone and opening times in <code>_data/repository.yml</code>.</p>{% endif %}

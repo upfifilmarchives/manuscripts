@@ -24,7 +24,7 @@ mark { background: #fbe7a1; padding: 0 1px; border-radius: 2px; }
 :focus-visible { outline: 2px solid $brick; outline-offset: 2px; }
 
 /* ---------- type: Fraunces for titles, Public Sans for text, IBM Plex Mono for reference codes ---------- */
-h1, .record-title, .page-h, .section-h, .result h3, .fa-print h2, details.area > summary h2, .coll-card b, .footer-title, #title h1 { font-family: $serif; font-weight: 600; letter-spacing: -0.015em; font-optical-sizing: auto; }
+h1, .record-title, .page-h, .section-h, .result h3, #about-contents-wrapper > h2, .fa-print h2, details.area > summary h2, .coll-card b, .footer-title, #title h1 { font-family: $serif; font-weight: 600; letter-spacing: -0.015em; font-optical-sizing: auto; }
 .section-h small, details.area > summary h2 small { font-family: $sans; }
 .desc-ref > span:not(.pill), .result-ref, .fa-ref { font-family: $mono; font-size: .875em; font-weight: 500; letter-spacing: 0; }
 
@@ -246,6 +246,44 @@ ul.tree summary:has(a.cur), ul.tree li:has(> a.cur) { background: $brick-tint; b
 .term-list a { text-decoration: none; }
 .term-list a:hover { text-decoration: underline; }
 .page-card { padding: 28px 32px; }
+
+/* ---------- about page: contents list beside a white reading card ---------- */
+#about-wrapper { max-width: 1140px; margin: 28px auto 0; padding: 0 12px; }
+#about-contents-wrapper { padding: 28px 22px 36px; background: #fff; border: 1px solid $line; border-radius: $radius; box-shadow: $shadow; }
+#about-contents-wrapper > h1.about-h1 { margin: 0 0 12px; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.1; }
+#about-contents-wrapper > h2 { margin: 40px 0 12px !important; padding-top: 22px; border-top: 1px solid $line; font-size: 1.45rem; font-weight: 600 !important; }
+#about-contents-wrapper p, #about-contents-wrapper li { line-height: 1.7; }
+#about-contents-wrapper ul { padding-left: 1.2rem; }
+#about-contents-wrapper li + li { margin-top: 6px; }
+#about-contents-wrapper code { padding: 1px 6px; border-radius: 5px; background: $paper; color: $ink; font-family: $mono; font-size: .9em; }
+.about-lede { color: #3a3d43; font-size: 1.15rem; }
+.about-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 750px; margin: 24px 0 8px; }
+.about-stats a { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid $line; border-radius: $radius; background: $paper; color: $muted; font-size: 13.5px; line-height: 1.35; text-decoration: none; transition: border-color .15s, background .15s; }
+.about-stats a:hover { border-color: $brick; background: $brick-tint; color: $brick; }
+.about-stats b { color: $ink; font-family: $serif; font-size: 2rem; font-weight: 600; line-height: 1.1; }
+#about-contents-wrapper ul.about-levels { padding: 0; list-style: none; }
+.about-levels li { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: baseline; gap: 12px; margin: 0 !important; padding: 7px 0; border-bottom: 1px dashed $line; }
+.about-levels .pill { justify-self: start; }
+.about-levels li:nth-child(2) .pill { margin-left: 14px; } .about-levels li:nth-child(3) .pill { margin-left: 28px; }
+.about-levels li:nth-child(4) .pill { margin-left: 42px; } .about-levels li:nth-child(5) .pill { margin-left: 56px; }
+#about-contents-wrapper ul.about-visit { padding: 16px 20px 16px 36px; border-left: 3px solid $brick; border-radius: 0 $radius $radius 0; background: $paper; }
+#about-toc-list .jekyll-toc-list { font-style: normal; }
+#about-toc-list .jekyll-toc-list a { color: $muted !important; text-decoration: none; }
+#about-toc-list .jekyll-toc-list a:hover { color: $brick !important; }
+#about-toc-title button { border: 0; border-top: 1px solid $line; border-radius: 0; background: #fff; font-weight: 600; }
+@media (min-width: 992px) {
+  #about-wrapper { grid-template-columns: 210px minmax(0, 1fr); column-gap: 28px; }
+  #about-toc-wrapper { background: transparent; }
+  #about-toc { top: 72px; }
+  #about-toc-list { padding: 8px 0 0; }
+  #about-toc-list .jekyll-toc-list { padding: 0; }
+  #about-toc-list .jekyll-toc-list > li { padding: 0; font-size: 14.5px; }
+  #about-toc-list .jekyll-toc-list > li > a { display: block; padding: 7px 12px; border-left: 2px solid $line; }
+  #about-toc-list .jekyll-toc-list > li > a:hover { border-left-color: $brick; }
+  #about-toc-list .jekyll-toc-list > li:first-child > a { color: $ink !important; font-weight: 600; border-left-color: $brick; }
+  #about-contents-wrapper { padding: 44px 56px 52px; }
+}
+@media (max-width: 767px) { .about-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- finding aid ---------- */
 .fa-coll { margin: 16px 0; padding: 18px 20px; }

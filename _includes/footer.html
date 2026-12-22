@@ -27,11 +27,11 @@
             <section class="footer-visit">
                 <h2>Visit and contact</h2>
                 <p><a href="{{ '/repository.html' | relative_url }}">{{ repo.name | default: site.organization-name }}</a></p>
-                {% if repo.address != blank %}<p>{{ repo.address | escape | newline_to_br }}</p>{% endif %}
-                {% if repo.opening_times != blank %}<p>{{ repo.opening_times | escape }}</p>{% endif %}
-                {% if repo.email != blank %}<p><a href="mailto:{{ repo.email }}">{{ repo.email }}</a></p>{% endif %}
-                {% if repo.telephone != blank %}<p>{{ repo.telephone }}</p>{% endif %}
-                {% if repo.access_conditions != blank %}<p class="footer-note">{{ repo.access_conditions | escape }}</p>{% endif %}
+                {% if repo.address and repo.address != "" %}<p>{{ repo.address | escape | newline_to_br }}</p>{% endif %}
+                {% if repo.opening_times and repo.opening_times != "" %}<p>{{ repo.opening_times | escape }}</p>{% endif %}
+                {% if repo.email and repo.email != "" %}<p><a href="mailto:{{ repo.email }}">{{ repo.email }}</a></p>{% endif %}
+                {% if repo.telephone and repo.telephone != "" %}<p>{{ repo.telephone }}</p>{% endif %}
+                {% if repo.access_conditions and repo.access_conditions != "" %}<p class="footer-note">{{ repo.access_conditions | escape }}</p>{% endif %}
             </section>
         </div>
 
