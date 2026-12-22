@@ -54,6 +54,8 @@
       });
       var db = {
         rows: rows, by: by, repo: data.repository || {}, areas: data.areas || [],
+        auth: (data.authorities || []).filter(function (a) { return a && a.term; }),
+        authority: function (type, term) { return db.auth.filter(function (a) { return a.type === type && a.term === term; })[0] || null; },
         kids: function (id) { return kids[id || ''] || []; },
         path: function (id) { var a = [], n = by[id], seen = {}; while (n && !seen[n.objectid]) { seen[n.objectid] = 1; a.unshift(n); n = by[n.parentid]; } return a; },
         top: function (r) { return db.path(r.objectid)[0] || r; },
@@ -358,29 +360,36 @@
     });
   }
 
-  /* ---------- authority records (names of creators) ---------- */
+  /* ---------- authority records (ISAAR(CPF)): names from the authority list and the creator field ---------- */
   function initNames() {
     var el = document.getElementById('isadg-names'); if (!el) return;
     load().then(function (db) {
       var name = new URLSearchParams(location.search).get('name');
       if (!name) {
         var counts = {};
+        db.auth.forEach(function (a) { if (a.type === 'name') counts[a.term] = counts[a.term] || 0; });
         db.rows.forEach(function (r) { split(r.creator).forEach(function (n) { counts[n] = (counts[n] || 0) + 1; }); });
         termList(el, counts, nameUrl, 'name');
         return;
       }
+      var a = db.authority('name', name) || {};
       var own = db.rows.filter(function (r) { return split(r.creator).indexOf(name) >= 0; });
-      var hist = own.filter(function (r) { return r.admin_bio_history; })[0];
+      var hist = a.history ? null : own.filter(function (r) { return r.admin_bio_history; })[0];
       var all = db.rows.filter(function (r) { return db.creators(r).indexOf(name) >= 0; }).length;
+      var row = function (label, v) { return v ? '<div class="field"><h3>' + label + '</h3><div class="field-v">' + v + '</div></div>' : ''; };
       document.title = name + ' | ' + document.title.split(' | ').pop();
       el.classList.add('card-flat', 'page-card');
       el.innerHTML = '<nav class="crumbs"><a href="' + ROOT + '/names.html">Authority records</a> › ' + esc(name) + '</nav>' +
-        '<p class="desc-ref"><span class="pill lv-name">Name</span></p><h1 class="record-title">' + esc(name) + '</h1>' +
-        '<details class="area" open><summary><h2>Identity area</h2></summary><div class="area-body"><div class="field"><h3>Authorized form of name</h3><div class="field-v">' + esc(name) + '</div></div></div></details>' +
-        (hist ? '<details class="area" open><summary><h2>Description area</h2></summary><div class="area-body"><div class="field"><h3>History</h3><div class="field-v">' + text(hist.admin_bio_history) + '<p class="muted small mt-2">From the description of <a href="' + itemUrl(hist) + '">' + esc(hist.title) + '</a>.</p></div></div></div></details>' : '') +
-        '<details class="area" open><summary><h2>Relationships area</h2></summary><div class="area-body"><div class="field"><h3>Creator of</h3><div class="field-v">' +
-        (own.length ? '<ul class="ctx-list">' + own.map(function (r) { return '<li>' + pill(r) + ' <a href="' + itemUrl(r) + '">' + esc(r.title) + '</a> <small class="muted">' + esc(r.reference_code) + (r.date ? ' · ' + esc(r.date) : '') + '</small></li>'; }).join('') + '</ul>' : '<p class="muted">No descriptions.</p>') +
-        '<p class="mt-2"><a class="btn btn-sm btn-outline-primary" href="' + browseUrl({ name: name, top: '0' }) + '">Browse all ' + plural(all, 'description') + ' by this creator</a></p></div></div></div></details>';
+        '<p class="desc-ref"><span class="pill lv-name">' + esc(a.entity_type || 'Name') + '</span>' + (a.dates_of_existence ? '<span>' + esc(a.dates_of_existence) + '</span>' : '') + '</p><h1 class="record-title">' + esc(name) + '</h1>' +
+        '<details class="area" open><summary><h2>5.1 Identity area</h2></summary><div class="area-body">' +
+          row('Type of entity', esc(a.entity_type)) + row('Authorized form(s) of name', esc(name)) + row('Other form(s) of name', esc(a.other_forms)) + '</div></details>' +
+        ((a.dates_of_existence || a.history || hist) ? '<details class="area" open><summary><h2>5.2 Description area</h2></summary><div class="area-body">' +
+          row('Dates of existence', esc(a.dates_of_existence)) +
+          row('History', a.history ? text(a.history) : hist ? text(hist.admin_bio_history) + '<p class="muted small mt-2">From the description of <a href="' + itemUrl(hist) + '">' + esc(hist.title) + '</a>.</p>' : '') +
+          '</div></details>' : '') +
+        '<details class="area" open><summary><h2>Related archival descriptions</h2></summary><div class="area-body"><div class="field"><h3>Creator of</h3><div class="field-v">' +
+        (own.length ? '<ul class="ctx-list">' + own.map(function (r) { return '<li>' + pill(r) + ' <a href="' + itemUrl(r) + '">' + esc(r.title) + '</a> <small class="muted">' + esc(r.reference_code) + (r.date ? ' · ' + esc(r.date) : '') + '</small></li>'; }).join('') + '</ul>' : '<p class="muted mb-0">No descriptions yet.</p>') +
+        (all ? '<p class="mt-2 mb-0"><a class="btn btn-sm btn-outline-primary" href="' + browseUrl({ name: name, top: '0' }) + '">Browse all ' + plural(all, 'description') + ' by this creator</a></p>' : '') + '</div></div></div></details>';
     });
   }
 

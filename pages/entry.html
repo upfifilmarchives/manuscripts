@@ -29,7 +29,7 @@ noindex: true
 <span class="stat" id="stat"></span>
 </div>
 <div id="msg"></div>
-<div class="tabs bar"><button id="t-form" class="on">Entry form</button><button id="t-grid">Spreadsheet grid</button></div>
+<div class="tabs bar"><button id="t-form" class="on">Entry form</button><button id="t-grid">Spreadsheet grid</button><button id="t-auth">Authority lists</button></div>
 <div id="view"></div>
 </div>
 
@@ -37,6 +37,8 @@ noindex: true
 window.UPFI_ENTRY = {
   published: {{ site.data[site.metadata] | jsonify | replace: '</', '<\/' }},
   areas: {{ site.data.isadg-areas | jsonify }},
+  authorities: {{ site.data[site.authorities] | jsonify | replace: '</', '<\/' }},
+  authFile: {{ site.authorities | append: '.csv' | jsonify }},
   filename: {{ site.metadata | append: '.csv' | jsonify }}
 };
 </script>
