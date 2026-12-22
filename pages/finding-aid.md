@@ -1,11 +1,11 @@
 ---
 layout: page
-title: Finding aid
+title: Finding aids
 permalink: /finding-aid.html
 ---
-## Finding aid
-
-The complete hierarchy of all described records, from fonds down to item. It is built automatically from the `parentid` and `level_of_description` columns of the spreadsheet.
-
-<div id="isadg-findingaid" class="findingaid"><noscript>This page needs JavaScript to show the hierarchy. Use the Browse page instead.</noscript></div>
-{% include isadg-scripts.html %}
+<div id="isadg-findingaid">
+  <h1 class="h2">Finding aids</h1>
+  <p>The complete arrangement of every collection, from fonds down to item. Open a printable finding aid to read, print or save every description of a collection as a PDF.</p>
+  <noscript>This page needs JavaScript. Use the <a href="{{ '/browse.html' | relative_url }}">Browse</a> page instead.</noscript>
+</div>
+{% include isadg/scripts.html %}

@@ -1,0 +1,20 @@
+---
+layout: page
+title: Archival institution
+permalink: /repository.html
+---
+{%- assign repo = site.data.repository -%}
+{%- assign all = site.data[site.metadata] -%}
+{%- assign fonds = all | where_exp: "i", "i.parentid == nil or i.parentid == empty" -%}
+<nav class="crumbs">Archival institution</nav>
+<h1 class="record-title">{{ repo.name }}</h1>
+{% assign rows = "identifier:Identifier|address:Address|telephone:Telephone|email:Email|website:Website|history:History|opening_times:Opening times|access_conditions:Conditions and requirements|reproduction_services:Reproduction services" | split: "|" %}
+<details class="area" open><summary><h2>Institution</h2></summary><div class="area-body">
+{% for r in rows %}{% assign b = r | split: ":" %}{% assign v = repo[b[0]] %}{% if v and v != "" %}
+<div class="field"><h3>{{ b[1] }}</h3><div class="field-v">{% if b[0] == "email" %}<a href="mailto:{{ v }}">{{ v }}</a>{% elsif b[0] == "website" %}<a href="{{ v }}">{{ v }}</a>{% else %}{{ v | escape | newline_to_br }}{% endif %}</div></div>
+{% endif %}{% endfor %}
+</div></details>
+<details class="area" open><summary><h2>Holdings <small>({{ fonds.size }})</small></h2></summary><div class="area-body">
+<ul class="ctx-list">{% for f in fonds %}<li><span class="pill lv-fonds">{{ f.level_of_description }}</span> <a href="{{ '/items/' | append: f.objectid | append: '.html' | relative_url }}">{{ f.title | escape }}</a> <small class="muted">{{ f.reference_code }}{% if f.date %} · {{ f.date }}{% endif %}</small></li>{% endfor %}</ul>
+</div></details>
+<p class="small muted">Edit these details in <code>_data/repository.yml</code>.</p>

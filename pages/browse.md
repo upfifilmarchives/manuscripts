@@ -1,18 +1,20 @@
 ---
 layout: page-full-width
-title: Browse
+title: Archival descriptions
 permalink: /browse.html
 ---
-<div class="container py-4" id="isadg-browse">
-  <div class="record-cols">
-    <aside class="record-side browse-side" aria-label="Collection hierarchy"></aside>
-    <div class="record-main">
-      <div class="browse-bar">
-        <input id="bq" type="search" class="form-control" placeholder="Search all records" aria-label="Search all records">
-        <select id="blf" class="form-select" aria-label="Filter by level"></select>
-      </div>
-      <div class="browse-main"></div>
+<div class="container-xxl py-4" id="isadg-browse">
+  <h1 class="h2 mb-3">Browse archival descriptions</h1>
+  <div class="browse-cols">
+    <aside class="browse-facets" aria-label="Narrow your results"></aside>
+    <div>
+      <form class="browse-bar" role="search">
+        <input name="q" type="search" class="form-control" placeholder="Search archival descriptions" aria-label="Search archival descriptions">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <label class="ms-auto d-flex align-items-center gap-2 small">Sort by <select name="sort" class="form-select form-select-sm w-auto"></select></label>
+      </form>
+      <div class="browse-results" aria-live="polite"><noscript>This page needs JavaScript. The <a href="{{ '/finding-aid.html' | relative_url }}">finding aid</a> lists every description.</noscript></div>
     </div>
   </div>
 </div>
-{% include isadg-scripts.html %}
+{% include isadg/scripts.html %}
