@@ -97,10 +97,10 @@ search-child-objects: true # true / false - if true, child objects will appear o
 #
 # navbar text color scheme
 # Choose from "light" for use with light background colors, or "dark" for dark background colors
-navbar-color: dark
+navbar-color: light
 # navbar background color, https://getbootstrap.com/docs/5.3/utilities/background/
 # Choose from bg-primary, bg-secondary, bg-success, bg-danger, bg-warning, bg-info, bg-light, bg-dark, bg-white
-navbar-background: bg-dark
+navbar-background: bg-white
 
 # BOOTSWATCH THEMES [optional!]
 # You can replace the standard Bootstrap theme with a Bootswatch (https://github.com/thomaspark/bootswatch) option

@@ -5,6 +5,7 @@ permalink: /entry.html
 noindex: true
 ---
 <div class="entry" id="entry">
+<h1 class="page-h">Data entry <small class="muted fs-6 fw-normal">for archivists</small></h1>
 <noscript>This page needs JavaScript.</noscript>
 <div class="box">
 <b>How this works.</b> This page works on a copy of the records currently published on the site. Edits are kept in your browser (a draft) until you click <b>Download CSV</b>. The page cannot change the live site by itself: replace <code>_data/{{ site.metadata }}.csv</code> in the repository with the downloaded file (VS Code, then commit and push), and the site rebuilds in a few minutes. <a href="#" id="help-toggle">More</a>
@@ -28,7 +29,7 @@ noindex: true
 <span class="stat" id="stat"></span>
 </div>
 <div id="msg"></div>
-<div class="tabs bar"><button id="t-form" class="on">Entry form</button><button id="t-grid">Spreadsheet grid</button></div>
+<div class="tabs bar"><button id="t-form" class="on">Entry form</button><button id="t-grid">Spreadsheet grid</button><button id="t-auth">Authority lists</button></div>
 <div id="view"></div>
 </div>
 
@@ -36,6 +37,8 @@ noindex: true
 window.UPFI_ENTRY = {
   published: {{ site.data[site.metadata] | jsonify | replace: '</', '<\/' }},
   areas: {{ site.data.isadg-areas | jsonify }},
+  authorities: {{ site.data[site.authorities] | jsonify | replace: '</', '<\/' }},
+  authFile: {{ site.authorities | append: '.csv' | jsonify }},
   filename: {{ site.metadata | append: '.csv' | jsonify }}
 };
 </script>

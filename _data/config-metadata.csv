@@ -1,20 +1,20 @@
 field,display_name,browse_link,external_link,dc_map,schema_map
-reference_code,Reference code,,,DCTERMS.identifier,identifier
+reference_code,Reference code(s),,,DCTERMS.identifier,identifier
 title,Title,,,DCTERMS.title,headline
 level_of_description,Level of description,true,,,
 date,Date(s),,,DCTERMS.date,dateCreated
-extent,Extent and medium,,,DCTERMS.extent,
-creator,Creator,true,,DCTERMS.creator,creator
-admin_bio_history,Administrative / biographical history,,,,
+extent,Extent and medium of the unit of description,,,DCTERMS.extent,
+creator,Name of creator(s),true,,DCTERMS.creator,creator
+admin_bio_history,Administrative / Biographical history,,,,
 archival_history,Archival history,,,,
-immediate_source,Immediate source of acquisition,,,DCTERMS.provenance,
+immediate_source,Immediate source of acquisition or transfer,,,DCTERMS.provenance,
 scope_content,Scope and content,,,DCTERMS.description,description
-appraisal,Appraisal / destruction / scheduling,,,,
+appraisal,"Appraisal, destruction and scheduling information",,,,
 accruals,Accruals,,,,
 arrangement,System of arrangement,,,,
 access_conditions,Conditions governing access,,,DCTERMS.accessRights,
 reproduction_conditions,Conditions governing reproduction,,,DCTERMS.rights,license
-language,Language of material,true,,DCTERMS.language,inLanguage
+language,Language/scripts of material,true,,DCTERMS.language,inLanguage
 physical_characteristics,Physical characteristics and technical requirements,,,,
 finding_aids,Finding aids,,,,
 location_of_originals,Existence and location of originals,,,,
@@ -25,5 +25,5 @@ notes,Note,,,,
 archivists_note,Archivist's note,,,,
 description_rules,Rules or conventions,,,,
 description_date,Date(s) of descriptions,,,,
-subject,Subjects,true,,DCTERMS.subject,keywords
-location,Place,true,,DCTERMS.coverage,contentLocation
+subject,Subject access points,true,,DCTERMS.subject,keywords
+location,Place access points,true,,DCTERMS.coverage,contentLocation
