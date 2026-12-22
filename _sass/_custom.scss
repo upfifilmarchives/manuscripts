@@ -306,6 +306,14 @@ ul.tree summary:has(a.cur), ul.tree li:has(> a.cur) { background: $brick-tint; b
 /* ---------- archivist data entry form (/entry.html) ---------- */
 .entry { font-size: 15px; }
 .entry * { box-sizing: border-box; font-family: inherit; }
+/* the reset above would otherwise undo the site type: keep Fraunces for headings and Plex Mono for codes */
+.entry h1, .entry h3, .entry legend { font-family: $serif; font-weight: 600; letter-spacing: -0.01em; }
+.entry h1 small, .entry legend .isad, .entry legend span { font-family: $sans; letter-spacing: 0; }
+.entry legend { font-size: 17px !important; }
+.entry #rtitle { font-size: 1.6rem; line-height: 1.2; }
+.entry [data-k="reference_code"], .entry #oid, .entry [data-ac="identifier"], .entry .isad { font-family: $mono; }
+.entry .isad { font-size: 11px; }
+.entry code { font-family: $mono; }
 .entry .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
 .entry button { padding: 7px 14px; border: 1px solid $line-strong; border-radius: 8px; background: #fff; color: $ink; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s; }
 .entry button:hover { background: $paper; border-color: $muted; }
