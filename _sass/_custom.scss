@@ -1,6 +1,6 @@
 /* UPFI ISAD(G) look, after the finding-aid mockup */
 $brick: #a8341f; $paper: #f4f2ee; $line: #d9d5cc; $muted: #62666e;
-$lv-fonds: #7a2414; $lv-series: #1d6b78; $lv-sub-series: #5d4a7a; $lv-file: #8a6d1a; $lv-item: #4b5d3a;
+$lv-fonds: #7a2414; $lv-sub-fonds: #a0522d; $lv-series: #1d6b78; $lv-sub-series: #5d4a7a; $lv-file: #8a6d1a; $lv-item: #4b5d3a;
 
 $sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 $serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; // modern sans for headings too
@@ -19,10 +19,10 @@ footer.bg-black { background: #1b1d21 !important; border-top: 3px solid $brick; 
 
 /* level pills */
 .pill { display: inline-block; color: #fff; font: 700 11px/1.6 $sans; padding: 1px 8px; border-radius: 10px; min-width: 52px; text-align: center; background: #555; }
-.pill.lv-fonds { background: $lv-fonds; } .pill.lv-series { background: $lv-series; }
+.pill.lv-fonds { background: $lv-fonds; } .pill.lv-sub-fonds { background: $lv-sub-fonds; } .pill.lv-series { background: $lv-series; }
 .pill.lv-sub-series { background: $lv-sub-series; } .pill.lv-file { background: $lv-file; }
 .pill.lv-item { background: $lv-item; }
-.rec-card-im.lv-fonds { background: $lv-fonds; } .rec-card-im.lv-series { background: $lv-series; }
+.rec-card-im.lv-fonds { background: $lv-fonds; } .rec-card-im.lv-sub-fonds { background: $lv-sub-fonds; } .rec-card-im.lv-series { background: $lv-series; }
 .rec-card-im.lv-sub-series { background: $lv-sub-series; } .rec-card-im.lv-file { background: $lv-file; }
 .rec-card-im.lv-item { background: $lv-item; }
 

@@ -76,12 +76,12 @@ permalink: /entry.html
 var PUBLISHED = {{ site.data[site.metadata] | jsonify | replace: '</', '<\/' }};
 var KEY = 'upfi-entry-draft-v1';
 var COLS = ['objectid','parentid','title','reference_code','level_of_description','date','extent','creator','admin_bio_history','archival_history','immediate_source','scope_content','appraisal','accruals','arrangement','access_conditions','reproduction_conditions','language','physical_characteristics','finding_aids','location_of_originals','location_of_copies','related_units','publication_note','notes','archivists_note','description_rules','description_date','subject','location','format','display_template','object_location','image_small','image_thumb','image_alt_text'];
-var LEVELS = ['Fonds','Series','Sub-series','File','Item'];
-var CHILD = {'Fonds':['Series','File'],'Series':['Sub-series','File'],'Sub-series':['Sub-series','File'],'File':['Item'],'Item':[]};
-var CODE = {'Series':'S','Sub-series':'SS','File':'F','Item':'I'};
+var LEVELS = ['Fonds','Sub-fonds','Series','Sub-series','File','Item'];
+var CHILD = {'Fonds':['Sub-fonds','Series','File'],'Sub-fonds':['Sub-fonds','Series','File'],'Series':['Sub-series','File','Item'],'Sub-series':['Sub-series','File','Item'],'File':['Item'],'Item':[]};
+var CODE = {'Sub-fonds':'SF','Series':'S','Sub-series':'SS','File':'F','Item':'I'};
 var AREAS = [
  ['1. Identity statement',[['reference_code','Reference code (3.1.1)','i','e.g. PH UPFI-F002/S01/F03. Filled in automatically for new records.'],['level_of_description','Level of description (3.1.4)','level'],['title','Title (3.1.2)','i','',1],['date','Date(s) (3.1.3)','i','e.g. 1950-1985 or 1968'],['extent','Extent and medium (3.1.5)','i','e.g. 3 boxes; 0.5 linear metres']]],
- ['2. Context',[['creator','Name of creator (3.2.1)','i'],['admin_bio_history','Administrative / biographical history (3.2.2)','t','',1],['archival_history','Archival history (3.2.3)','t','',1],['immediate_source','Immediate source of acquisition (3.2.4)','i','',1]]],
+ ['2. Context',[['creator','Name of creator (3.2.1)','i','Required at the top level. Leave blank on lower levels if it is the same as the record above (ISAD(G) 2.1: do not repeat information).'],['admin_bio_history','Administrative / biographical history (3.2.2)','t','',1],['archival_history','Archival history (3.2.3)','t','',1],['immediate_source','Immediate source of acquisition (3.2.4)','i','The donor, depositor or seller, and the date and manner of acquisition.',1]]],
  ['3. Content and structure',[['scope_content','Scope and content (3.3.1)','t','',1],['appraisal','Appraisal, destruction and scheduling (3.3.2)','t','',1],['accruals','Accruals (3.3.3)','i'],['arrangement','System of arrangement (3.3.4)','i']]],
  ['4. Conditions of access and use',[['access_conditions','Conditions governing access (3.4.1)','i'],['reproduction_conditions','Conditions governing reproduction (3.4.2)','i'],['language','Language of material (3.4.3)','i','Separate several with a semicolon: Filipino; English'],['physical_characteristics','Physical characteristics (3.4.4)','i'],['finding_aids','Finding aids (3.4.5)','i','',1]]],
  ['5. Allied materials',[['location_of_originals','Existence and location of originals (3.5.1)','i'],['location_of_copies','Existence and location of copies (3.5.2)','i'],['related_units','Related units of description (3.5.3)','i'],['publication_note','Publication note (3.5.4)','i']]],
@@ -182,7 +182,6 @@ function blank(){ var o={}; header.forEach(function(k){o[k]=''}); return o }
 function addChild(parent, level){
   var n = nextChild(parent, level), r = blank();
   r.objectid=n.id; r.parentid=parent.objectid; r.reference_code=n.ref; r.level_of_description=level; r.title='New '+level.toLowerCase(); r.format='text/html'; r.description_date=today();
-  if(['Series','Sub-series','File','Item'].indexOf(level)>=0){ r.creator=parent.creator; r.access_conditions=parent.access_conditions; r.language=parent.language; r.subject=parent.subject }
   R.push(r); fixTemplates(); sel=r.objectid; save(); render();
   var t=document.querySelector('[data-k="title"]'); if(t){t.focus();t.select()}
 }
@@ -210,16 +209,17 @@ function del(){
 function wizard(){
   $('view').innerHTML = '<div class="box"><h3 style="margin-top:0">Add collection (fonds)</h3><p class="help">Fill in the basics. You can add series and files afterwards and complete the other ISAD(G) fields in the entry form.</p><div class="g">'+
    '<div><label>Reference code</label><input id="w-ref" placeholder="PH UPFI-F002"></div><div><label>Date(s)</label><input id="w-date" placeholder="1950-1985"></div>'+
-   '<div class="w"><label>Title</label><input id="w-title" placeholder="Juan Cruz Papers"></div><div><label>Creator or donor</label><input id="w-cr"></div><div><label>Extent and medium</label><input id="w-ext" placeholder="3 boxes; 0.5 linear metres"></div>'+
+   '<div class="w"><label>Title</label><input id="w-title" placeholder="Juan Cruz Papers"></div><div><label>Name of creator</label><input id="w-cr"></div><div><label>Extent and medium</label><input id="w-ext" placeholder="3 boxes; 0.5 linear metres"></div><div class="w"><label>Immediate source of acquisition (donor, if not the creator)</label><input id="w-src" placeholder="Donation by Maria Cruz, 2020"></div>'+
    '<div class="w"><label>Scope and content</label><textarea id="w-sc" rows="3"></textarea></div><div class="w"><label>Administrative / biographical history</label><textarea id="w-bio" rows="4"></textarea></div>'+
    '<div><label>Conditions governing access</label><input id="w-ac" value="Open to researchers."></div><div><label>Language of material</label><input id="w-lang" placeholder="Filipino; English"></div></div>'+
    '<div class="bar" style="margin-top:12px"><button class="pri" id="w-ok">Create collection</button><button id="w-no">Cancel</button></div></div>';
   $('w-ok').onclick = function(){
     var v=function(i){return $(i).value.trim()};
     if(!v('w-title')||!v('w-ref')){ msg('Reference code and title are required.','err'); return }
+    var miss=[]; if(!v('w-date'))miss.push('date'); if(!v('w-cr'))miss.push('creator'); if(!v('w-ext'))miss.push('extent'); if(miss.length) miss=' Still missing (ISAD(G) essential): '+miss.join(', ')+'.'; else miss='';
     var id = slug(v('w-ref')); if(get(id)){ msg('A record with the ID “'+esc(id)+'” already exists. Use a different reference code.','err'); return }
-    var r=blank(); r.objectid=id; r.reference_code=v('w-ref'); r.title=v('w-title'); r.date=v('w-date'); r.creator=v('w-cr'); r.extent=v('w-ext'); r.scope_content=v('w-sc'); r.admin_bio_history=v('w-bio'); r.access_conditions=v('w-ac'); r.language=v('w-lang'); r.level_of_description='Fonds'; r.format='text/html'; r.description_date=today(); r.description_rules='ISAD(G) 2nd ed.';
-    R.push(r); fixTemplates(); sel=id; tab='form'; msg('Collection created. Now add series or files under it, then download the CSV.','ok'); save(); render();
+    var r=blank(); r.objectid=id; r.reference_code=v('w-ref'); r.title=v('w-title'); r.date=v('w-date'); r.creator=v('w-cr'); r.immediate_source=v('w-src'); r.extent=v('w-ext'); r.scope_content=v('w-sc'); r.admin_bio_history=v('w-bio'); r.access_conditions=v('w-ac'); r.language=v('w-lang'); r.level_of_description='Fonds'; r.format='text/html'; r.description_date=today(); r.description_rules='ISAD(G) 2nd ed.';
+    R.push(r); fixTemplates(); sel=id; tab='form'; msg('Collection created.'+miss+' Now add series or files under it, then download the CSV.',miss?'warn':'ok'); save(); render();
   };
   $('w-no').onclick = function(){ msg(''); render() };
 }
@@ -243,6 +243,7 @@ function parseCSV(t){
   rows=rows.filter(function(r){return r.some(function(x){return x!==''})});
   var h=rows.shift()||[]; return rows.map(function(r){var o={};h.forEach(function(k,j){o[k.trim()]=r[j]||''});return o});
 }
+function inheritedCreator(r){ var p=r.parentid, seen={}; while(p&&get(p)&&!seen[p]){ seen[p]=1; if(get(p).creator) return true; p=get(p).parentid } return false }
 function validate(){
   var errs=[],warns=[],ids={};
   R.forEach(function(r){
@@ -252,10 +253,15 @@ function validate(){
     if(/\s/.test(r.objectid)) errs.push('objectid “'+esc(r.objectid)+'” contains spaces.');
     if(!r.title) errs.push('Record “'+esc(r.objectid)+'” has no title.');
     if(r.parentid && !get(r.parentid)) errs.push('“'+esc(n)+'” points to a parent that does not exist ('+esc(r.parentid)+').');
-    if(!r.level_of_description) warns.push('“'+esc(n)+'” has no level of description.');
-    if(!r.reference_code) warns.push('“'+esc(n)+'” has no reference code.');
+    var miss=[];
+    if(!r.reference_code) miss.push('reference code');
+    if(!r.level_of_description) miss.push('level of description');
+    if(!r.date) miss.push('date');
+    if(!r.extent) miss.push('extent');
+    if(!r.creator && !inheritedCreator(r)) miss.push('creator (here or on a record above)');
+    if(miss.length) warns.push('“'+esc(n)+'” is missing ISAD(G) essential elements: '+miss.join(', ')+'.');
     if(/^SAMPLE/.test(r.title)) warns.push('“'+esc(n)+'” is still a SAMPLE record.');
-    if(/^New (series|file|item|sub-series)$/.test(r.title)) warns.push('“'+esc(n)+'” still has the placeholder title.');
+    if(/^New (series|file|item|sub-series|sub-fonds)$/.test(r.title)) warns.push('“'+esc(n)+'” still has the placeholder title.');
   });
   R.forEach(function(r){ var seen={},p=r.objectid; while(p&&get(p)){ if(seen[p]){errs.push('Loop in the hierarchy at “'+esc(r.title)+'”.');break} seen[p]=1; p=get(p).parentid } });
   return {errs:errs,warns:warns};
@@ -265,7 +271,7 @@ function download(){
   if(v.errs.length){ msg('<b>Fix these before downloading:</b><ul><li>'+v.errs.slice(0,15).join('</li><li>')+'</li></ul>','err'); return }
   var blob=new Blob(['\uFEFF'+toCSV()],{type:'text/csv;charset=utf-8'}), a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='upfi-isadg-metadata.csv'; document.body.appendChild(a); a.click(); a.remove();
-  msg((v.warns.length?'<b>Downloaded, with notes:</b><ul><li>'+v.warns.slice(0,15).join('</li><li>')+'</li></ul>':'<b>Downloaded.</b> ')+'Now copy <code>upfi-isadg-metadata.csv</code> over <code>_data/upfi-isadg-metadata.csv</code> in the repository, commit and push. The site updates in a few minutes.',v.warns.length?'warn':'ok');
+  msg((v.warns.length?'<b>Downloaded. Unfinished records are fine to publish, but these still need attention:</b><ul><li>'+v.warns.slice(0,15).join('</li><li>')+'</li></ul>':'<b>Downloaded.</b> ')+'Now copy <code>upfi-isadg-metadata.csv</code> over <code>_data/upfi-isadg-metadata.csv</code> in the repository, commit and push. The site updates in a few minutes.',v.warns.length?'warn':'ok');
 }
 
 /* ---------- wiring ---------- */
